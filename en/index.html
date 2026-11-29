@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Your Purpose Archetype · Pablo Aquí Ahora</title>
+<meta name="description" content="A free quiz to discover your Purpose Archetype and your 5 core values.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#F5EFE4;color:#2D2D2D;min-height:100vh}
+.container{max-width:760px;margin:0 auto;padding:20px}
+.header{text-align:center;padding:26px 0 14px}
+.logo{width:190px;display:block;margin:0 auto 14px}
+.header h1{font-family:'Montserrat',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:24px;color:#1D3A3E;margin-bottom:6px}
+.header p{font-size:13px;color:#7E8F90;line-height:1.6;max-width:560px;margin:0 auto}
+
+.progress-bar-bg{width:100%;height:6px;background:#E5DDCF;border-radius:3px;margin:16px 0 24px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#20646c,#5e8e82);border-radius:3px;transition:width 0.5s ease}
+
+.step-indicator{display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.step-pill{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;background:white;color:#999;border:2px solid #E5DDCF}
+.step-pill.active{border-color:#20646c;background:#20646c;color:white}
+.step-pill.done{border-color:#5e8e82;background:#EDF5F0;color:#5e8e82}
+
+.section{background:white;border-radius:16px;padding:24px;box-shadow:0 2px 16px rgba(0,0,0,0.05);margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;color:#20646c;margin-bottom:4px}
+.section-desc{font-size:13px;color:#888;margin-bottom:16px;line-height:1.5}
+
+.phrase-row{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #f0ece4}
+.phrase-row:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.phrase-label{font-size:14px;font-weight:600;color:#20646c;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.phrase-num{background:#20646c;color:white;font-size:10px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phrase-input{width:100%;padding:10px 14px;border:2px solid #E5DDCF;border-radius:10px;font-size:15px;font-family:inherit;outline:none;transition:border 0.2s}
+.phrase-input:focus{border-color:#20646c}
+.phrase-input.filled{border-color:#5e8e82;background:#fafdf9}
+
+.belief-display{font-size:13px;color:#888;margin-bottom:8px}
+.belief-word{font-weight:600;color:#a75e58}
+
+.purpose-grid{display:flex;flex-wrap:wrap;gap:6px}
+.purpose-chip{padding:6px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;border:2px solid #E5DDCF;background:white;color:#666;transition:all 0.2s;user-select:none}
+.purpose-chip:hover{border-color:#20646c}
+.purpose-chip.selected{border-color:#20646c;background:#20646c;color:white}
+.purpose-chip.disabled{opacity:0.4;cursor:not-allowed}
+
+.nav-btns{display:flex;gap:12px;margin-top:20px}
+.btn{flex:1;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;text-align:center;text-decoration:none;display:inline-block}
+.btn-primary{background:#20646c;color:white}
+.btn-primary:hover{background:#1a5258}
+.btn-primary:disabled{background:#CCC;cursor:not-allowed}
+.btn-secondary{background:transparent;color:#20646c;border:2px solid #20646c}
+.btn-secondary:hover{background:#EDF5F0}
+.btn-gold{background:#E7B860;color:#13272B}
+
+.intro-box{background:#fff;border:2px solid #20646c;border-radius:16px;padding:24px;margin:16px 0}
+.intro-box h3{color:#20646c;font-size:15px;margin-bottom:8px}
+.intro-box p{font-size:13px;line-height:1.7;color:#555}
+.intro-box ul{font-size:13px;line-height:1.8;color:#555;padding-left:20px;margin-top:8px}
+.intro-box li+li{margin-top:6px}
+
+.area-tab{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;color:white;margin-bottom:8px}
+
+/* email gate */
+.gate h2{font-family:'Montserrat',sans-serif;font-weight:800;text-transform:uppercase;color:#1D3A3E;font-size:20px;margin-bottom:8px}
+.gate p{font-size:14px;color:#555;line-height:1.6}
+.field{margin-top:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:#20646c;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:#555;line-height:1.5}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:#20646c;flex-shrink:0}
+.err{font-size:13px;color:#a75e58;margin-top:10px;min-height:18px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.privacy{font-size:12px;color:#999;margin-top:12px}
+
+/* results */
+.notice{background:#EDF5F0;border-radius:12px;padding:12px 16px;font-size:13px;color:#24605A;margin-bottom:16px;text-align:center}
+.arch-card{display:flex;gap:22px;align-items:center}
+.arch-card img{width:200px;height:200px;object-fit:cover;border-radius:12px;flex-shrink:0}
+.result-label{font-size:11px;color:#7E8F90;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;font-weight:600}
+.result-value{font-family:'Montserrat',sans-serif;font-weight:800;text-transform:uppercase;font-size:34px;color:#1D3A3E;line-height:1.05}
+.arch-line{font-style:italic;color:#20646c;margin-top:8px;font-size:15px;line-height:1.5}
+.facts{margin-top:12px;font-size:13px;color:#33464A;line-height:1.7}
+.facts b{color:#1D3A3E}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.col{border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55}
+.col.conn{background:#DCE8E4}
+.col.disc{background:#F1DDD6}
+.col h4{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.col.conn h4{color:#24605A}
+.col.disc h4{color:#8E3B30}
+.col ul{padding-left:16px}
+.pend{font-size:12px;color:#888;font-style:italic;margin-top:10px}
+.tie{font-size:13px;color:#a75e58;margin-top:10px}
+.values-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}
+.value-tag{padding:10px 18px;border-radius:100px;font-size:14px;font-weight:600;background:white;color:#20646c;border:2px solid #20646c}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.score-label{font-size:13px;color:#555;width:100px;text-align:right;flex-shrink:0}
+.score-bar-bg{flex:1;height:10px;background:#E5DDCF;border-radius:5px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:5px;transition:width 0.6s ease;background:#20646c}
+.score-bar-fill.highlight{background:#a75e58}
+.score-val{font-size:13px;font-weight:600;width:30px;color:#20646c}
+.cta{background:#13272B;color:#DDE6E4;border-radius:16px;padding:26px;text-align:center}
+.cta h3{font-family:'Montserrat',sans-serif;font-weight:800;text-transform:uppercase;color:#F7F2E8;font-size:18px;margin-bottom:8px}
+.cta p{font-size:14px;line-height:1.6;margin-bottom:16px}
+table.bd{width:100%;font-size:12px;border-collapse:collapse;margin-top:12px}
+table.bd th{padding:6px}
+table.bd td{padding:6px;text-align:center}
+
+@media print{.nav-btns,.step-indicator,.progress-bar-bg,.btn,.cta,.notice{display:none!important}body{background:white}}
+@media(max-width:600px){.purpose-chip{font-size:11px;padding:5px 9px}.phrase-label{font-size:13px}.arch-card{flex-direction:column;text-align:center}.cols{grid-template-columns:1fr}.score-label{width:80px}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+// ====== SETTINGS (edit these) ======
+const CONFIG = {
+  // Paste here the Web App URL from Google Apps Script (Deploy > New deployment > Web app)
+  SCRIPT_URL: "PASTE_YOUR_APPS_SCRIPT_URL_HERE",
+  APPLY_URL: "https://www.pabloaquiahora.com/en"
+};
+// ===================================
+
+const AREAS = [
+  {name:"Career / Legacy", short:"Career", color:"#20646c", phrases:["Work is:","A job should be:","My work is:","A career is:","Making a living means:","A career should be:","An employee should be:","My field of work is:","An occupation should be:","I ______ work."]},
+  {name:"Finances", short:"Finances", color:"#5B7BA5", phrases:["Money is:","Finances are:","Cash is:","Bills are:","Capital is:","Wealth means:","Budgets are:","Debt is:","Investing is:","I ______ money."]},
+  {name:"Health", short:"Health", color:"#5e8e82", phrases:["Health is:","Diets are:","My diet is:","Exercise is:","Doctors are:","A diet should be:","Sleep is:","Supplements are:","Medicine is:","My health is:"]},
+  {name:"Relationships", short:"Relationships", color:"#a75e58", phrases:["Relationships are:","My family is:","People are:","My tribe is:","Siblings are:","Children should be:","The human race is:","Communication is:","Marriage means:","My relationships are:"]},
+  {name:"Personal / Spiritual Growth", short:"Growth", color:"#7B68AE", phrases:["God is:","Success is:","Growth is:","Success should be:","Sacrifice is:","Change is:","Mastery means:","Stagnation is:","Spirituality is:","My growth is:"]}
+];
+const PURPOSES = ["Growth","Vitality","Inspiration","Freedom","Love","Peace","Connection","Joy","Integrity","Courage"];
+
+const ARCH = {
+ Growth:{k:"growth",obj:"Expand Culture",mot:"Overcome Obstacles",shadow:"Condescending",zone:"High Red Zone",line:"While the tribe danced for rain, Growth found a way to move the water.",conn:["A master of imagination: turns ideas into reality","Improves whatever field they work in","Thinks independently and goes against the current"],disc:["Frustration, then anger, then stuck in Pride","Judgmental, critical and stubborn","Lives in their head and assumes others are slow"]},
+ Vitality:{k:"vitality",obj:"Expand Energy",mot:"Raise the Vibration",shadow:"Stagnation",zone:"High Red Zone",line:"When hard times hit the tribe, Vitality makes sure no one gives up.",conn:["Abundant energy; a natural motivator","A master at making others believe in themselves","Focused on inner growth, often up before everyone else"],disc:["A plateau feels unbearable","Forces things and people that shouldn’t be pushed","Their mood becomes contagious in both directions"]},
+ Freedom:{k:"freedom",obj:"Expand Possibilities",mot:"Bring Control to Chaos",shadow:"Need for Control",zone:"High Red Zone",line:"Behind many successful people there’s a Freedom making everything work.",conn:["Organizes groups, projects and families to prevent chaos","Meticulous: quality over quantity","Creates freedom for the tribe and for themselves"],disc:["A relentless need to control","Wants to fix everything, their way","Becomes authoritarian and creates the chaos they fear"]},
+ Peace:{k:"peace",obj:"Expand Truth",mot:"Create Harmony",shadow:"Disruption",zone:"High Red Zone",line:"The elders and wise ones: masters at resolving conflict so nobody loses.",conn:["Calm and aware; knows what needs to happen for peace","Seeks win-win, inside and out","A thirst for wisdom and spiritual growth"],disc:["Outraged by injustice","Becomes hostile, resentful and aggressive","Gets stuck in Pride, ruled by anger"]},
+ Integrity:{k:"integrity",obj:"Expand Action",mot:"Create Honor",shadow:"Divided",zone:"High Red Zone",line:"The guardian of the tribe’s code, and the first to stand against an unjust rule.",conn:["Confident, clear on the mission and quick to act","Keeps their word; deeply trustworthy","Defends ethics, culture and their people"],disc:["Identity gets confused when truth clashes with expectations","Resists, judges and closes down","Reluctant to change or compromise"]},
+ Love:{k:"love",obj:"Expand Tranquility",mot:"Create Affection",shadow:"Indifference",zone:"Mid Red Zone",line:"The healers of the tribe: of people, plants, animals and organizations.",conn:["Cares deeply and connects easily","Carries the energy of Love (500): serenity and calm","Heals, whatever their job is"],disc:["Not hate, but indifference: they shut down","Avoids and evades","Can become the martyr who reminds others of their sacrifice"]},
+ Connection:{k:"connection",obj:"Expand Union",mot:"Create Interrelationships",shadow:"Distance",zone:"Mid Red Zone",line:"The bridge between Growth’s wild ideas and the rest of the tribe.",conn:["Connects people, ideas and vision","Sees small problems before they become big ones","Sees through people’s masks; reliable and welcoming"],disc:["Withdraws and cuts contact","Tolerates in silence while resentment builds","Stops taking care of body and mind"]},
+ Courage:{k:"courage",obj:"Expand Strength",mot:"Create Resolution",shadow:"Fearful–Timid",zone:"Mid Red Zone",line:"The hunters and warriors, who live on the edge so the tribe can see what’s possible.",conn:["Focused, strong and mission-driven","Comfortable in the most uncomfortable places","Never gives up"],disc:["Anxious, doubting who they are","Hides the fear behind pride","Chases adrenaline just to feel alive"]},
+ Inspiration:{k:"inspiration",obj:"Expand Vision",mot:"Evoke Recognition",shadow:"Overwhelm",zone:"Low Red Zone",line:"When the tribe is stuck, Inspiration arrives with the creative solution.",conn:["Creative and intuitive; sometimes called a genius","Their work looks like art, whatever the field","Creates what others see themselves in"],disc:["Too much at once leads to overwhelm","Thinks more than they do; becomes inconsistent","Can swing low into depression"]},
+ Joy:{k:"joy",obj:"Expand Fulfillment",mot:"Create Radiance",shadow:"Detachment",zone:"Low Red Zone",line:"The worker who never complains and makes every task lighter.",conn:["Brings unity and well-being to any room","Carries the energy of Joy (540)","Knocks down masks; never takes themselves too seriously"],disc:["A sharp fall from high energy into apathy","Can become rude, lazy or materialistic","Drains the room instead of lifting it"]}
+};
+
+let beliefs = Array(50).fill('');
+let purposeSelections = Array(50).fill(null).map(()=>[]);
+let currentStep = 0; // 0=intro (name+email), 1-5=beliefs, 6-10=purposes, 11=results
+let participantName = '';
+let participantEmail = '';
+let consent = false;
+let sending = false;
+let sentOk = false;
+const LAST = 11;
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function render(){
+  const app = document.getElementById('app');
+  const pct = Math.round((currentStep / LAST) * 100);
+  const stepLabels = ['Start','Career','Finances','Health','Relationships','Growth','Career ②','Finances ②','Health ②','Relationships ②','Growth ②','Result'];
+  const stepsHTML = stepLabels.map((l,i)=>`<div class="step-pill ${i===currentStep?'active':(i<currentStep?'done':'')}">${l}</div>`).join('');
+  let content = '';
+  if(currentStep === 0) content = renderIntro();
+  else if(currentStep <= 5) content = renderBeliefs(currentStep - 1);
+  else if(currentStep <= 10) content = renderPurposes(currentStep - 6);
+  else content = renderResults();
+  app.innerHTML = `
+    <div class="header">
+      <img class="logo" src="img/logo.png" alt="Pablo Aquí Ahora · Mastery of Being">
+      <h1>Discover Your Purpose Archetype</h1>
+      <p>Purpose & Core Values Quiz</p>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="step-indicator">${stepsHTML}</div>
+    ${content}`;
+  window.scrollTo(0,0);
+}
+
+function renderIntro(){
+  return `
+    <div class="section">
+      <div class="section-title">Welcome to the Purpose Archetype Quiz</div>
+      <div class="section-desc">This quiz will help you discover your Purpose Archetype and your 5 core values. It takes about 15–20 minutes. Find a quiet moment.</div>
+      <div class="intro-box">
+        <h3>How it works</h3>
+        <p>The quiz has two parts:</p>
+        <ul>
+          <li><strong>Part 1 · Beliefs:</strong> You’ll see 50 phrases grouped into 5 areas of life. For each one, write <strong>the first word that comes to mind</strong>. Don’t think, don’t analyze. Answer from the first thing you feel. There are no right or wrong answers.</li>
+          <li><strong>Part 2 · Purposes:</strong> You’ll see each phrase again with the belief you wrote, and ask yourself: <em>“How does this belief serve me?”</em> Select between 0 and 3 of the 10 Purpose Archetypes that apply. If the belief doesn’t serve you, select none.</li>
+        </ul>
+        <p style="margin-top:12px"><strong>Tip:</strong> Before Part 2, it helps to have the 10 Purpose Archetypes from the free guide fresh in your mind.</p>
+      </div>
+    </div>
+    <div class="section gate">
+      <div class="section-title">Before you begin</div>
+      <div class="section-desc">At the end you’ll see your result here, and I’ll also send it to your email so you can come back to it anytime.</div>
+      <div class="field">
+        <label for="name">First name</label>
+        <input type="text" id="name" class="phrase-input" placeholder="Your first name" value="${esc(participantName)}" oninput="participantName=this.value;updateGate()" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" class="phrase-input" placeholder="you@example.com" value="${esc(participantEmail)}" oninput="participantEmail=this.value;updateGate()" autocomplete="email">
+      </div>
+      <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" id="consent" ${consent?'checked':''} onchange="consent=this.checked;updateGate()"><span>Send me my results and occasional emails from Pablo about purpose, health and personal growth. I can unsubscribe anytime.</span></label>
+      <p class="privacy">Your answers stay private. Only your name, email and result are saved.</p>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-primary" onclick="startQuiz()" id="startBtn" ${validGate()?'':'disabled'}>Start</button>
+    </div>`;
+}
+
+function renderBeliefs(areaIdx){
+  const area = AREAS[areaIdx], offset = areaIdx * 10;
+  const qs = area.phrases.map((phrase, i) => {
+    const g = offset + i;
+    return `
+      <div class="phrase-row">
+        <div class="phrase-label"><span class="phrase-num">${g+1}</span> ${phrase}</div>
+        <input type="text" class="phrase-input ${beliefs[g]?'filled':''}" placeholder="Write the first thing that comes to mind..." value="${esc(beliefs[g])}" oninput="beliefs[${g}]=this.value;updateBeliefsNav(${areaIdx})" id="belief_${g}" autocomplete="off">
+      </div>`;
+  }).join('');
+  const allFilled = area.phrases.every((_,i) => beliefs[offset+i].trim());
+  return `
+    <div class="section">
+      <span class="area-tab" style="background:${area.color}">Part 1 · Beliefs</span>
+      <div class="section-title">${area.name}</div>
+      <div class="section-desc">Complete each phrase with the first word that comes to mind. Don’t think, just write.</div>
+      ${qs}
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-secondary" onclick="goPrev()">Back</button>
+      <button class="btn btn-primary" onclick="goNext()" id="nextBtn" ${allFilled?'':'disabled'}>Next</button>
+    </div>`;
+}
+
+function updateBeliefsNav(areaIdx){
+  const offset = areaIdx * 10;
+  const allFilled = AREAS[areaIdx].phrases.every((_,i) => beliefs[offset+i].trim());
+  const btn = document.getElementById('nextBtn');
+  if(btn) btn.disabled = !allFilled;
+  AREAS[areaIdx].phrases.forEach((_,i) => {
+    const el = document.getElementById('belief_'+(offset+i));
+    if(el) el.classList.toggle('filled', !!beliefs[offset+i].trim());
+  });
+}
+
+function renderPurposes(areaIdx){
+  const area = AREAS[areaIdx], offset = areaIdx * 10;
+  const qs = area.phrases.map((phrase, i) => {
+    const g = offset + i, selected = purposeSelections[g], count = selected.length;
+    const chips = PURPOSES.map((p, pi) => {
+      const isSel = selected.includes(p), isDisabled = !isSel && count >= 3;
+      return `<div class="purpose-chip ${isSel?'selected':''} ${isDisabled?'disabled':''}" onclick="togglePurpose(${g},${pi},${areaIdx})">${p}</div>`;
+    }).join('');
+    return `
+      <div class="phrase-row">
+        <div class="phrase-label"><span class="phrase-num">${g+1}</span> ${phrase}</div>
+        <div class="belief-display">“${phrase.replace(':','')}” → <span class="belief-word">${esc(beliefs[g])}</span></div>
+        <div style="font-size:12px;color:#888;margin-bottom:6px">How does this belief serve me? <span style="color:#a75e58">(up to 3; if it doesn’t serve you, select none)</span></div>
+        <div class="purpose-grid">${chips}</div>
+      </div>`;
+  }).join('');
+  return `
+    <div class="section">
+      <span class="area-tab" style="background:${area.color}">Part 2 · Purposes</span>
+      <div class="section-title">${area.name}</div>
+      <div class="section-desc">For each belief, select between 0 and 3 purposes that apply. Ask yourself: <em>“How does this belief serve me?”</em></div>
+      ${qs}
+    </div>
+    <div class="err" id="warn"></div>
+    <div class="nav-btns">
+      <button class="btn btn-secondary" onclick="goPrev()">Back</button>
+      ${areaIdx === 4
+        ? `<button class="btn btn-primary" id="resultBtn" onclick="submitResults()">See my result</button>`
+        : `<button class="btn btn-primary" onclick="goNext()">Next</button>`}
+    </div>`;
+}
+
+function togglePurpose(g, pi, areaIdx){
+  const p = PURPOSES[pi], sel = purposeSelections[g], idx = sel.indexOf(p);
+  if(idx > -1) sel.splice(idx, 1);
+  else if(sel.length < 3) sel.push(p);
+  else return;
+  const offset = areaIdx * 10, rows = document.querySelectorAll('.phrase-row');
+  AREAS[areaIdx].phrases.forEach((_, i) => {
+    const selected = purposeSelections[offset + i], count = selected.length;
+    const row = rows[i]; if(!row) return;
+    row.querySelectorAll('.purpose-chip').forEach((chip, ci) => {
+      const isSel = selected.includes(PURPOSES[ci]), isDisabled = !isSel && count >= 3;
+      chip.className = 'purpose-chip' + (isSel?' selected':'') + (isDisabled?' disabled':'');
+    });
+  });
+}
+
+function computeResults(){
+  const totals = {}, areaBreakdown = {};
+  PURPOSES.forEach(p => { totals[p] = 0; areaBreakdown[p] = Array(5).fill(0); });
+  purposeSelections.forEach((sel, i) => {
+    const a = Math.floor(i / 10);
+    sel.forEach(p => { totals[p]++; areaBreakdown[p][a]++; });
+  });
+  const sorted = PURPOSES.slice().sort((a,b) => totals[b] - totals[a]);
+  const top = sorted[0];
+  const tied = sorted.filter(p => p !== top && totals[p] === totals[top] && totals[top] > 0);
+  return {totals, areaBreakdown, sorted, archetype: top, tied, values: sorted.slice(1, 6), totalSelections: Object.values(totals).reduce((a,b)=>a+b,0)};
+}
+
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())}
+function validGate(){return participantName.trim() && validEmail(participantEmail) && consent}
+function updateGate(){const b=document.getElementById('startBtn'); if(b) b.disabled=!validGate()}
+let isBot = false;
+function startQuiz(){
+  if(!validGate()) return;
+  const hp = document.getElementById('website'); if(hp && hp.value) isBot = true;
+  goNext();
+}
+
+async function submitResults(){
+  if(sending) return;
+  const r = computeResults();
+  const warn = document.getElementById('warn');
+  if(r.totalSelections === 0){
+    if(warn) warn.textContent = 'You haven’t selected any purposes yet. For each belief, choose the purposes that apply (up to 3).';
+    return;
+  }
+  sending = true;
+  const btn = document.getElementById('resultBtn'); if(btn){ btn.textContent = 'Calculating…'; btn.disabled = true; }
+  const payload = {
+    name: participantName.trim(),
+    email: participantEmail.trim(),
+    archetype: r.archetype,
+    tied: r.tied,
+    values: r.values,
+    scores: r.totals,
+    consent: true,
+    lang: 'en',
+    source: 'quiz-en'
+  };
+  try{
+    if(CONFIG.SCRIPT_URL.startsWith('https://') && !isBot){
+      await fetch(CONFIG.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+    }
+    sentOk = true;
+  }catch(e){
+    sentOk = false;
+  }
+  sending = false;
+  currentStep = 11; render();
+}
+
+function renderResults(){
+  const r = computeResults(), a = ARCH[r.archetype], maxTotal = Math.max(...Object.values(r.totals), 1);
+  const bars = r.sorted.map((p, i) => {
+    const label = i === 0 ? '★ Archetype' : (i <= 5 ? 'Value' : '');
+    return `
+      <div class="score-row">
+        <span class="score-label">${p}</span>
+        <div class="score-bar-bg"><div class="score-bar-fill ${i===0?'highlight':''}" style="width:${Math.round(r.totals[p]/maxTotal*100)}%"></div></div>
+        <span class="score-val">${r.totals[p]}</span>
+        <span style="font-size:11px;color:${i===0?'#a75e58':'#999'};width:70px">${label}</span>
+      </div>`;
+  }).join('');
+  let bd = '<table class="bd"><tr style="border-bottom:2px solid #E5DDCF"><th style="text-align:left">Purpose</th>';
+  AREAS.forEach(ar => bd += `<th style="color:${ar.color}">${ar.short}</th>`);
+  bd += '<th>Total</th></tr>';
+  r.sorted.forEach((p,i) => {
+    if(!r.totals[p]) return;
+    bd += `<tr style="background:${i===0?'#fff5f3':(i%2?'white':'#fafaf8')}"><td style="text-align:left;font-weight:${i===0?700:400};color:${i===0?'#a75e58':'#2D2D2D'}">${p}</td>`;
+    r.areaBreakdown[p].forEach(v => bd += `<td>${v||'-'}</td>`);
+    bd += `<td style="font-weight:700">${r.totals[p]}</td></tr>`;
+  });
+  bd += '</table>';
+  const tieNote = r.tied.length ? `<p class="tie">Tied with ${r.tied.join(' and ')}. Read both: notice which one feels more like you.</p>` : '';
+  return `
+    ${sentOk ? `<div class="notice">✓ Your result is on its way to <b>${esc(participantEmail)}</b>. If you don’t see it, check your spam or promotions folder.</div>` : ''}
+    <div class="section" style="animation:fadeIn .4s ease">
+      <div class="arch-card">
+        <img src="img/${a.k}.jpg" alt="${r.archetype}">
+        <div>
+          <div class="result-label">${esc(participantName.trim())}, your Purpose Archetype is</div>
+          <div class="result-value">${r.archetype}</div>
+          <p class="arch-line">${a.line}</p>
+          <div class="facts"><b>Objective:</b> ${a.obj}<br><b>Motivating behavior:</b> ${a.mot}<br><b>Negative opposite:</b> ${a.shadow} (${a.zone})</div>
+        </div>
+      </div>
+      ${tieNote}
+      <div class="cols">
+        <div class="col conn"><h4>Connected</h4><ul>${a.conn.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="col disc"><h4>Disconnected (usually)</h4><ul>${a.disc.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <p class="pend">The negative opposite is the usual pendulum swing when this archetype disconnects. Anyone can still fall into any energy on the map.</p>
+    </div>
+
+    <div class="section" style="text-align:center">
+      <div class="result-label">Your 5 core values</div>
+      <div class="values-grid">${r.values.map(v => `<div class="value-tag">${v}</div>`).join('')}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Breakdown by area</div>
+      <div class="section-desc">How many times you selected each purpose in each area of your life.</div>
+      ${bars}
+      ${bd}
+    </div>
+
+    <div class="cta">
+      <h3>Ready to write your next chapter?</h3>
+      <p>Mastery of Being is my 1:1 online mentoring program. Together we work with your essence, your mind and your body.</p>
+      <a class="btn btn-gold" href="${CONFIG.APPLY_URL}" target="_blank" rel="noopener">Apply at pabloaquiahora.com</a>
+    </div>
+
+    <div class="nav-btns" style="flex-direction:column;gap:10px">
+      <button class="btn btn-secondary" onclick="window.print()">Print / Save as PDF</button>
+    </div>`;
+}
+
+function goNext(){
+  if(currentStep === 0 && !validGate()) return;
+  if(currentStep < 10){ currentStep++; render(); }
+}
+function goPrev(){ if(currentStep > 0 && currentStep < 11){ currentStep--; render(); } }
+
+render();
+</script>
+</body>
+</html>
