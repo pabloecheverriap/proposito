@@ -205,8 +205,8 @@ function renderIntro(){
         <input type="email" id="email" class="phrase-input" placeholder="you@example.com" value="${esc(participantEmail)}" oninput="participantEmail=this.value;updateGate()" autocomplete="email">
       </div>
       <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="consent"><input type="checkbox" id="consent" ${consent?'checked':''} onchange="consent=this.checked;updateGate()"><span>Send me my results and occasional emails from Pablo about purpose, health and personal growth. I can unsubscribe anytime.</span></label>
-      <p class="privacy">Your answers stay private. Only your name, email and result are saved.</p>
+      <label class="consent"><input type="checkbox" id="consent" ${consent?'checked':''} onchange="consent=this.checked;updateGate()"><span>By checking this box, I agree to receive my results and occasional emails from Pablo. I can unsubscribe anytime.</span></label>
+      <p class="privacy">Your answers are saved privately and only Pablo can see them. They’re never shared or sold.</p>
     </div>
     <div class="nav-btns">
       <button class="btn btn-primary" onclick="startQuiz()" id="startBtn" ${validGate()?'':'disabled'}>Start</button>
@@ -336,6 +336,7 @@ async function submitResults(){
     tied: r.tied,
     values: r.values,
     scores: r.totals,
+    answers: AREAS.flatMap((ar, ai) => ar.phrases.map((ph, i) => ({ area: ar.short, phrase: ph, belief: beliefs[ai*10+i].trim().slice(0,200), purposes: purposeSelections[ai*10+i] }))),
     consent: true,
     lang: 'en',
     source: 'quiz-en'
