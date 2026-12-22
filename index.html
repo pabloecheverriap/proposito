@@ -10,7 +10,7 @@
 body{font-family:'Inter',system-ui,sans-serif;background:#F5F0E8;color:#2D2D2D;min-height:100vh}
 .container{max-width:760px;margin:0 auto;padding:20px}
 .header{text-align:center;padding:30px 0 16px}
-.brand{font-size:12px;letter-spacing:3px;color:#20646c;text-transform:uppercase;margin-bottom:10px}
+.logo{width:340px;max-width:85%;display:block;margin:0 auto 16px}
 .header h1{font-family:Georgia,serif;font-size:26px;color:#20646c;margin-bottom:8px}
 .header p{font-size:13px;color:#888;line-height:1.6;max-width:560px;margin:0 auto}
 
@@ -91,12 +91,31 @@ body{font-family:'Inter',system-ui,sans-serif;background:#F5F0E8;color:#2D2D2D;m
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .privacy{font-size:12px;color:#999;margin-top:12px}
 .notice{background:#EDF5F0;border-radius:12px;padding:12px 16px;font-size:13px;color:#24605A;margin-bottom:16px;text-align:center}
+.arch-card{display:flex;gap:22px;align-items:center}
+.arch-card img{width:200px;height:200px;object-fit:cover;border-radius:12px;flex-shrink:0}
+.arch-name{font-family:Georgia,serif;font-weight:700;font-size:36px;color:#20646c;line-height:1.05}
+.arch-line{font-style:italic;color:#20646c;margin-top:8px;font-size:15px;line-height:1.5}
+.facts{margin-top:12px;font-size:13px;color:#33464A;line-height:1.7}
+.facts b{color:#1D3A3E}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.col{border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55}
+.col.conn{background:#DCE8E4}
+.col.disc{background:#F1DDD6}
+.col h4{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.col.conn h4{color:#24605A}
+.col.disc h4{color:#8E3B30}
+.col ul{padding-left:16px}
+.pend{font-size:12px;color:#888;font-style:italic;margin-top:10px}
+.cta{background:#13272B;color:#DDE6E4;border-radius:16px;padding:26px;text-align:center;margin-bottom:16px}
+.cta h3{font-family:Georgia,serif;font-weight:700;color:#F7F2E8;font-size:20px;margin-bottom:8px}
+.cta p{font-size:14px;line-height:1.6;margin-bottom:16px}
+.btn-gold{display:inline-block;background:#E7B860;color:#13272B;text-decoration:none;padding:14px 28px;border-radius:12px;font-weight:600;font-size:15px}
 .warn-text{font-size:13px;color:#a75e58;margin-top:10px;text-align:center}
 .warning{font-size:12px;color:#a75e58;margin-top:4px;display:none}
 .warning.show{display:block}
 
-@media print{.nav-btns,.step-indicator,.print-btn,.email-section,.progress-bar-bg,.btn,.notice{display:none!important}body{background:white}}
-@media(max-width:600px){.purpose-chip{font-size:11px;padding:5px 9px}.phrase-label{font-size:13px}}
+@media print{.nav-btns,.step-indicator,.print-btn,.email-section,.progress-bar-bg,.btn,.notice,.cta{display:none!important}body{background:white}}
+@media(max-width:600px){.arch-card{flex-direction:column;text-align:center}.cols{grid-template-columns:1fr}.purpose-chip{font-size:11px;padding:5px 9px}.phrase-label{font-size:13px}}
 </style>
 </head>
 <body>
@@ -105,6 +124,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#F5F0E8;color:#2D2D2D;m
 // ===== CONFIGURACIÓN =====
 const CONFIG = {
   // Pega aquí la misma URL de Apps Script que usaste en el cuestionario en inglés (termina en /exec)
+  APPLY_URL: "https://www.pabloaquiahora.com",
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx-FS2R6iJf0J4TSZnD3wJ77C1pUPUzMpGaqj-XxXW-rO-Wu2pFQhpvNh0E4Az9f2b_DA/exec"
 };
 // =========================
@@ -115,6 +135,18 @@ const AREAS = [
   {name:"Relaciones", color:"#a75e58", phrases:["Las relaciones son:","Mi familia es:","Las personas son:","Mi tribu es:","Herman@s son:","L@s niñ@s deberían ser:","La raza humana es:","La comunicación es:","El matrimonio significa:","Mis relaciones son:"]},
   {name:"Desarrollo Personal / Espiritual", color:"#7B68AE", phrases:["Dios es:","El éxito es:","Crecimiento es:","El éxito debería ser:","El sacrificio es:","El cambio es:","Maestría significa:","Estancarse es:","La espiritualidad es:","Mi crecimiento es:"]}
 ];
+const ARCH_ES = {
+  'Crecimiento':{en:'Growth',obj:'Expandir la Cultura',mot:'Superar Obstáculos',shadow:'Condescendiente',zone:'Zona Roja Alta',line:'Mientras la tribu bailaba para que lloviera, el arquetipo de Crecimiento encontró la forma de mover el agua.',conn:['Maestro de la imaginación: convierte ideas en realidad','Mejora cualquier campo en el que trabaja','Piensa por sí mismo y va contra la corriente'],disc:['Frustración, luego enojo y se queda atrapado en el orgullo','Juzga, critica y se vuelve testarudo','Vive en su cabeza y asume que los demás son lentos']},
+  'Vitalidad':{en:'Vitality',obj:'Expandir la Energía',mot:'Incrementar la Vibración',shadow:'Estancamiento',zone:'Zona Roja Alta',line:'Cuando llegan tiempos difíciles, el arquetipo de Vitalidad se asegura de que nadie se rinda.',conn:['Energía abundante; un motivador natural','Maestro en hacer que los demás crean en sí mismos','Enfocado en su crecimiento interno, muchas veces despierta antes que todos'],disc:['Un estancamiento se le hace insoportable','Fuerza cosas y personas que no deberían ser empujadas','Su estado de ánimo se contagia, tanto para bien como para mal']},
+  'Libertad':{en:'Freedom',obj:'Expandir las Posibilidades',mot:'Traer Control al Caos',shadow:'Necesidad de control',zone:'Zona Roja Alta',line:'Detrás de muchas personas exitosas hay un arquetipo de Libertad haciendo que todo funcione.',conn:['Organiza grupos, proyectos y familias para evitar el caos','Meticuloso: calidad por sobre cantidad','Crea libertad para la tribu y para sí mismo'],disc:['Una necesidad implacable de controlar','Quiere arreglarlo todo, a su manera','Se vuelve autoritario y crea el caos que teme']},
+  'Paz':{en:'Peace',obj:'Expandir la Verdad',mot:'Crear Armonía',shadow:'Disrupción',zone:'Zona Roja Alta',line:'Los ancianos y sabios: maestros en resolver conflictos sin que nadie pierda.',conn:['Calmo y consciente; sabe lo que tiene que pasar para que haya paz','Busca que todos ganen, por dentro y por fuera','Sed de sabiduría y crecimiento espiritual'],disc:['La injusticia lo indigna','Se vuelve hostil, resentido y agresivo','Queda atrapado en el orgullo, dominado por el enojo']},
+  'Integridad':{en:'Integrity',obj:'Expandir la Acción',mot:'Crear Honor',shadow:'Dividido',zone:'Zona Roja Alta',line:'El guardián del código de la tribu, y el primero en levantarse contra una regla injusta.',conn:['Seguro, claro en su misión y rápido para actuar','Cumple su palabra; profundamente confiable','Defiende la ética, la cultura y a su gente'],disc:['Su identidad se confunde cuando las reglas chocan con sus valores','Se resiste, juzga y se cierra','Le cuesta cambiar o ceder']},
+  'Amor':{en:'Love',obj:'Expandir la Tranquilidad',mot:'Crear Afecto',shadow:'Indiferencia',zone:'Zona Roja Media',line:'Los sanadores de la tribu: de personas, plantas, animales y organizaciones.',conn:['Le importan profundamente los demás y conecta con facilidad','Lleva la energía del Amor (500): serenidad y calma','Sana, sea cual sea su trabajo'],disc:['No odio, sino indiferencia: se apaga','Evita y evade','Puede volverse el mártir que recuerda a otros su sacrificio']},
+  'Conexión':{en:'Connection',obj:'Expandir la Unión',mot:'Crear Interrelaciones',shadow:'Distanciamiento',zone:'Zona Roja Media',line:'El tejedor de la tribu: une personas e ideas para que el todo sea más fuerte que sus partes.',conn:['Conecta personas, ideas y visión','Ve los problemas pequeños antes de que se vuelvan grandes','Ve a través de las máscaras; confiable y acogedor'],disc:['Se aleja y corta el contacto','Tolera en silencio mientras crece el resentimiento','Deja de cuidar su cuerpo y su mente']},
+  'Coraje':{en:'Courage',obj:'Expandir la Fortaleza',mot:'Crear Resolución',shadow:'Miedoso-Tímido',zone:'Zona Roja Media',line:'Los cazadores y guerreros, que viven al límite para que la tribu vea lo que es posible.',conn:['Enfocado, fuerte y guiado por una misión','Cómodo en los lugares más incómodos','Nunca se rinde'],disc:['Ansioso, dudando de quién es','Esconde el miedo detrás del orgullo','Busca adrenalina solo para sentirse vivo']},
+  'Inspiración':{en:'Inspiration',obj:'Expandir la Visión',mot:'Evocar Reconocimiento',shadow:'Abrumación',zone:'Zona Roja Baja',line:'Cuando la tribu se estanca, el arquetipo de Inspiración llega con la solución creativa.',conn:['Creativo e intuitivo; a veces le dicen genio','Su trabajo parece arte, sea cual sea el campo','Crea aquello en lo que otros se ven reflejados'],disc:['Tener muchos frentes por delante lo lleva a abrumarse','Piensa más de lo que hace; se vuelve inconstante','Puede caer en estados depresivos']},
+  'Alegría':{en:'Joy',obj:'Expandir la Plenitud',mot:'Crear Resplandor',shadow:'Desinterés',zone:'Zona Roja Baja',line:'El que trabaja sin quejarse y hace que cada tarea sea más liviana.',conn:['Trae unión y bienestar a cualquier lugar','Lleva la energía de la Alegría (540)','Derriba máscaras; nunca se toma demasiado en serio'],disc:['Una caída brusca de la energía alta a la apatía','Puede volverse grosero, flojo o materialista','Baja la energía del grupo en vez de subirla']}
+};
 const PURPOSES = ["Crecimiento","Vitalidad","Inspiración","Libertad","Amor","Paz","Conexión","Alegría","Integridad","Coraje"];
 const PURPOSE_COLORS = {"Crecimiento":"#2E7D32","Vitalidad":"#E65100","Inspiración":"#F9A825","Libertad":"#1565C0","Amor":"#C62828","Paz":"#00838F","Conexión":"#6A1B9A","Alegría":"#FF8F00","Integridad":"#37474F","Coraje":"#AD1457"};
 
@@ -157,7 +189,7 @@ function render(){
 
   app.innerHTML = `
     <div class="header">
-      <div class="brand">Pablo Aquí Ahora</div>
+      <img class="logo" src="en/img/logo-es.png" alt="Pablo Aquí Ahora · Maestría del Ser">
       <h1>Descubre tu Propósito de Vida</h1>
       <p>Cuestionario de Propósito y Valores Fundamentales</p>
     </div>
@@ -384,6 +416,7 @@ async function submitResults(){
 
 function renderResults(){
   const {totals, areaBreakdown, sorted, proposito, tied, valores} = computeResults();
+  const A = ARCH_ES[proposito];
   const maxTotal = Math.max(...Object.values(totals), 1);
 
   let barsHTML = sorted.map((p, i) => {
@@ -417,18 +450,25 @@ function renderResults(){
   return `
     ${sentOk ? `<div class="notice">✓ Tu resultado va camino a <b>${esc(participantEmail)}</b>. Si no lo ves, revisa tu carpeta de spam o promociones.</div>` : ''}
     <div class="section result-summary" style="animation:fadeIn 0.4s ease">
-      <div class="section-title" style="text-align:center;font-size:18px">Resultado de ${esc(participantName) || 'Participante'}</div>
-
-      <div class="result-card">
-        <div class="result-label">Tu Propósito de Vida</div>
-        <div class="result-value">${proposito}</div>
-        <div class="result-sub">El propósito que más resuena contigo a través de todas las áreas de tu vida</div>
-        ${tied.length ? `<div class="result-sub" style="color:#a75e58;margin-top:8px">Tu resultado está empatado con ${tied.join(' y ')}. Lee sobre ambos y observa cuál se siente más como tú.</div>` : ''}
+      <div class="arch-card">
+        <img src="en/img/${A.en.toLowerCase()}.jpg" alt="${proposito}">
+        <div>
+          <div class="result-label">${esc(participantName.trim())}, tu Arquetipo de Propósito es</div>
+          <div class="arch-name">${proposito}</div>
+          <p class="arch-line">${A.line}</p>
+          <div class="facts"><b>Objetivo:</b> ${A.obj}<br><b>Comportamiento motivador:</b> ${A.mot}<br><b>Opuesto negativo:</b> ${A.shadow} (${A.zone})</div>
+        </div>
       </div>
-
-      <div style="text-align:center;margin:20px 0 8px">
-        <div class="result-label">Tus 5 Valores Fundamentales</div>
+      ${tied.length ? `<div class="result-sub" style="color:#a75e58;margin-top:12px">Tu resultado está empatado con ${tied.join(' y ')}. Lee sobre ambos y observa cuál se siente más como tú.</div>` : ''}
+      <div class="cols">
+        <div class="col conn"><h4>Conectado</h4><ul>${A.conn.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="col disc"><h4>Desconectado (usualmente)</h4><ul>${A.disc.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       </div>
+      <p class="pend">El opuesto negativo es el movimiento de péndulo habitual cuando este arquetipo se desconecta. Cualquier persona puede caer en cualquier energía del mapa.</p>
+    </div>
+
+    <div class="section" style="text-align:center">
+      <div class="result-label">Tus 5 Valores Fundamentales</div>
       <div class="values-grid">
         ${valores.map(v => `<div class="value-tag">${v}</div>`).join('')}
       </div>
@@ -441,8 +481,14 @@ function renderResults(){
       ${breakdownHTML}
     </div>
 
+    <div class="cta">
+      <h3>¿List@ para escribir tu próximo capítulo?</h3>
+      <p>Maestría del Ser es mi programa de mentoría 1:1 online. Juntos trabajamos tu esencia, tu mente y tu cuerpo.</p>
+      <a class="btn-gold" href="${CONFIG.APPLY_URL}" target="_blank" rel="noopener">Postula en pabloaquiahora.com</a>
+    </div>
+
     <div class="nav-btns" style="flex-direction:column;gap:10px">
-      <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar como PDF</button>
+      <button class="btn btn-secondary" onclick="window.print()">Imprimir / Guardar como PDF</button>
       <button class="btn btn-secondary" onclick="restart()">Comenzar de Nuevo</button>
     </div>
   `;
