@@ -84,16 +84,30 @@ body{font-family:'Inter',system-ui,sans-serif;background:#F5F0E8;color:#2D2D2D;m
 
 .area-tab{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;color:white;margin-bottom:8px}
 
+.field{margin-top:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:#20646c;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:#555;line-height:1.5;cursor:pointer}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:#20646c;flex-shrink:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.privacy{font-size:12px;color:#999;margin-top:12px}
+.notice{background:#EDF5F0;border-radius:12px;padding:12px 16px;font-size:13px;color:#24605A;margin-bottom:16px;text-align:center}
+.warn-text{font-size:13px;color:#a75e58;margin-top:10px;text-align:center}
 .warning{font-size:12px;color:#a75e58;margin-top:4px;display:none}
 .warning.show{display:block}
 
-@media print{.nav-btns,.step-indicator,.print-btn,.email-section,.progress-bar-bg,.btn{display:none!important}body{background:white}}
+@media print{.nav-btns,.step-indicator,.print-btn,.email-section,.progress-bar-bg,.btn,.notice{display:none!important}body{background:white}}
 @media(max-width:600px){.purpose-chip{font-size:11px;padding:5px 9px}.phrase-label{font-size:13px}}
 </style>
 </head>
 <body>
 <div class="container" id="app"></div>
 <script>
+// ===== CONFIGURACIÓN =====
+const CONFIG = {
+  // Pega aquí la misma URL de Apps Script que usaste en el cuestionario en inglés (termina en /exec)
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx-FS2R6iJf0J4TSZnD3wJ77C1pUPUzMpGaqj-XxXW-rO-Wu2pFQhpvNh0E4Az9f2b_DA/exec"
+};
+// =========================
 const AREAS = [
   {name:"Legado / Carrera", color:"#20646c", phrases:["El trabajo es:","Un puesto de trabajo debería ser:","Mi trabajo es:","Una carrera profesional es:","Sustento para vivir significa:","Una carrera profesional debería ser:","Un empleado debería ser:","Mi campo de trabajo es:","Una ocupación debería ser:","Yo ______ trabajar"]},
   {name:"Finanzas", color:"#5B7BA5", phrases:["El dinero es:","Las finanzas son:","El efectivo es:","Las cuentas son:","El capital es:","La riqueza significa:","Los presupuestos son:","La deuda es:","Invertir es:","Yo _____ dinero"]},
@@ -108,6 +122,12 @@ let beliefs = Array(50).fill('');
 let purposeSelections = Array(50).fill(null).map(()=>[]);
 let currentStep = 0; // 0=intro, 1-5=beliefs per area, 6-10=purposes per area, 11=results
 let participantName = '';
+let participantEmail = '';
+let consent = false;
+let sending = false;
+let sentOk = false;
+let isBot = false;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function totalSteps(){return 12}
 
 function init(){render()}
@@ -163,11 +183,23 @@ function renderIntro(){
         <p style="margin-top:12px"><strong>Importante:</strong> Antes de comenzar la Parte 2, es recomendable haber leído la sección de los 10 Propósitos del Libro de Contenidos para entender qué significa cada uno.</p>
       </div>
     </div>
-    <div class="section" style="padding:16px 24px">
-      <input type="text" class="phrase-input" placeholder="Tu nombre completo" value="${participantName}" oninput="participantName=this.value;document.getElementById('startBtn').disabled=!this.value.trim()">
+    <div class="section">
+      <div class="section-title">Antes de comenzar</div>
+      <div class="section-desc">Al final verás tu resultado aquí, y también te lo enviaré a tu correo para que puedas volver a él cuando quieras.</div>
+      <div class="field">
+        <label for="name">Nombre</label>
+        <input type="text" id="name" class="phrase-input" placeholder="Tu nombre" value="${esc(participantName)}" oninput="participantName=this.value;updateGate()" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label for="email">Correo</label>
+        <input type="email" id="email" class="phrase-input" placeholder="tu@correo.com" value="${esc(participantEmail)}" oninput="participantEmail=this.value;updateGate()" autocomplete="email">
+      </div>
+      <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" id="consent" ${consent?'checked':''} onchange="consent=this.checked;updateGate()"><span>Al marcar esta casilla, acepto recibir mis resultados y correos ocasionales de Pablo. Puedo darme de baja cuando quiera.</span></label>
+      <p class="privacy">Tus respuestas se guardan de forma privada y solo Pablo puede verlas. Nunca se comparten ni se venden.</p>
     </div>
     <div class="nav-btns">
-      <button class="btn btn-primary" onclick="goNext()" id="startBtn" ${!participantName?'disabled':''}>Comenzar</button>
+      <button class="btn btn-primary" onclick="startQuiz()" id="startBtn" ${validGate()?'':'disabled'}>Comenzar</button>
     </div>
   `;
 }
@@ -182,7 +214,7 @@ function renderBeliefs(areaIdx){
     qs += `
       <div class="phrase-row">
         <div class="phrase-label"><span class="phrase-num">${globalIdx+1}</span> ${phrase}</div>
-        <input type="text" class="phrase-input ${filled}" placeholder="Escribe lo primero que venga a tu mente..." value="${beliefs[globalIdx]}" oninput="beliefs[${globalIdx}]=this.value;updateBeliefsNav(${areaIdx})" id="belief_${globalIdx}" autocomplete="off">
+        <input type="text" class="phrase-input ${filled}" placeholder="Escribe lo primero que venga a tu mente..." value="${esc(beliefs[globalIdx])}" oninput="beliefs[${globalIdx}]=this.value;updateBeliefsNav(${areaIdx})" id="belief_${globalIdx}" autocomplete="off">
       </div>
     `;
   });
@@ -233,7 +265,7 @@ function renderPurposes(areaIdx){
     qs += `
       <div class="phrase-row">
         <div class="phrase-label"><span class="phrase-num">${globalIdx+1}</span> ${phrase}</div>
-        <div class="belief-display">"${phrase.replace(':','')}" → <span class="belief-word">${beliefs[globalIdx]}</span></div>
+        <div class="belief-display">"${phrase.replace(':','')}" → <span class="belief-word">${esc(beliefs[globalIdx])}</span></div>
         <div style="font-size:12px;color:#888;margin-bottom:6px">¿Cómo me es útil esta creencia? <span style="color:#a75e58">(máximo 3, si no te es útil no selecciones ninguno)</span></div>
         <div class="purpose-grid">${chips}</div>
       </div>
@@ -249,8 +281,11 @@ function renderPurposes(areaIdx){
     </div>
     <div class="nav-btns">
       <button class="btn btn-secondary" onclick="goPrev()">Anterior</button>
-      <button class="btn btn-primary" onclick="goNext()">Siguiente</button>
+      ${areaIdx === 4
+        ? `<button class="btn btn-primary" id="resultBtn" onclick="submitResults()">Ver mi resultado</button>`
+        : `<button class="btn btn-primary" onclick="goNext()">Siguiente</button>`}
     </div>
+    <div class="warn-text" id="warn"></div>
   `;
 }
 
@@ -282,8 +317,7 @@ function togglePurpose(globalIdx, purposeIdx, areaIdx){
   });
 }
 
-function renderResults(){
-  // Calculate totals per purpose, also per area
+function computeResults(){
   const totals = {};
   const areaBreakdown = {};
   PURPOSES.forEach(p => {
@@ -299,10 +333,57 @@ function renderResults(){
     });
   });
 
-  // Sort by total descending
   const sorted = PURPOSES.slice().sort((a,b) => totals[b] - totals[a]);
-  const proposito = sorted[0];
-  const valores = sorted.slice(1, 6);
+  const top = sorted[0];
+  const tied = sorted.filter(p => p !== top && totals[p] === totals[top] && totals[top] > 0);
+  return {totals, areaBreakdown, sorted, proposito: top, tied, valores: sorted.slice(1, 6), totalSelections: Object.values(totals).reduce((a,b)=>a+b,0)};
+}
+
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())}
+function validGate(){return participantName.trim() && validEmail(participantEmail) && consent}
+function updateGate(){const b=document.getElementById('startBtn'); if(b) b.disabled=!validGate()}
+function startQuiz(){
+  if(!validGate()) return;
+  const hp = document.getElementById('website'); if(hp && hp.value) isBot = true;
+  goNext();
+}
+
+async function submitResults(){
+  if(sending) return;
+  const r = computeResults();
+  const warn = document.getElementById('warn');
+  if(r.totalSelections === 0){
+    if(warn) warn.textContent = 'Aún no has seleccionado ningún propósito. Para cada creencia, elige los propósitos que apliquen (máximo 3).';
+    return;
+  }
+  sending = true;
+  const btn = document.getElementById('resultBtn'); if(btn){ btn.textContent = 'Calculando…'; btn.disabled = true; }
+  const payload = {
+    name: participantName.trim(),
+    email: participantEmail.trim(),
+    archetype: r.proposito,
+    tied: r.tied,
+    values: r.valores,
+    scores: r.totals,
+    answers: AREAS.flatMap((ar, ai) => ar.phrases.map((ph, i) => ({ area: ar.name, phrase: ph, belief: beliefs[ai*10+i].trim().slice(0,200), purposes: purposeSelections[ai*10+i] }))),
+    consent: true,
+    lang: 'es',
+    source: 'quiz-es'
+  };
+  try{
+    if(CONFIG.SCRIPT_URL.startsWith('https://') && !isBot){
+      await fetch(CONFIG.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+    }
+    sentOk = true;
+  }catch(e){
+    sentOk = false;
+  }
+  sending = false;
+  currentStep = 11; render();
+}
+
+function renderResults(){
+  const {totals, areaBreakdown, sorted, proposito, tied, valores} = computeResults();
   const maxTotal = Math.max(...Object.values(totals), 1);
 
   let barsHTML = sorted.map((p, i) => {
@@ -334,13 +415,15 @@ function renderResults(){
   breakdownHTML += '</table>';
 
   return `
+    ${sentOk ? `<div class="notice">✓ Tu resultado va camino a <b>${esc(participantEmail)}</b>. Si no lo ves, revisa tu carpeta de spam o promociones.</div>` : ''}
     <div class="section result-summary" style="animation:fadeIn 0.4s ease">
-      <div class="section-title" style="text-align:center;font-size:18px">Resultado de ${participantName || 'Participante'}</div>
+      <div class="section-title" style="text-align:center;font-size:18px">Resultado de ${esc(participantName) || 'Participante'}</div>
 
       <div class="result-card">
         <div class="result-label">Tu Propósito de Vida</div>
         <div class="result-value">${proposito}</div>
         <div class="result-sub">El propósito que más resuena contigo a través de todas las áreas de tu vida</div>
+        ${tied.length ? `<div class="result-sub" style="color:#a75e58;margin-top:8px">Tu resultado está empatado con ${tied.join(' y ')}. Lee sobre ambos y observa cuál se siente más como tú.</div>` : ''}
       </div>
 
       <div style="text-align:center;margin:20px 0 8px">
@@ -384,6 +467,7 @@ function restart(){
   beliefs = Array(50).fill('');
   purposeSelections = Array(50).fill(null).map(()=>[]);
   currentStep = 0;
+  sentOk = false;
   render();
 }
 
